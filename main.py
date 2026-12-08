@@ -4,7 +4,7 @@ import os
 from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from openai import OpenAI
+from anthropic import Anthropic
 from pydantic import BaseModel
 
 load_dotenv()
@@ -19,12 +19,10 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-client = OpenAI(
-    api_key=os.getenv("OPENAI_API_KEY")
-)
 
 class ChatRequest(BaseModel):
     message: str
+
 
 @app.get("/")
 async def home():
@@ -33,26 +31,36 @@ async def home():
         "message": "AI Consultant is running"
     }
 
+
 @app.post("/chat")
 async def chat(request: ChatRequest):
-    if not os.getenv("OPENAI_API_KEY"):
+    api_key = os.getenv("OPENAI_API_KEY")
+
+    if not api_key:
         return {"error": "API key is not configured"}
 
-    response = client.chat.completions.create(
-        model="gpt-4o-mini",
-        messages=[
-            {
-                "role": "system",
-                "content": "You are a helpful and professional business consultant. Answer clearly and politely."
-            },
-            {
-                "role": "user",
-                "content": request.message
-            }
-        ]
-    )
+    try:
+        client = Anthropic(
+            api_key=api_key,
+            base_url="https://gptunnel.ru"
+        )
 
-    return {
-        "reply": response.choices[0].message.content
-    }
-  
+        response = client.messages.create(
+            model="claude-5.5-haiku",
+            max_tokens=1024,
+            system="You are a helpful and professional business consultant. Answer clearly and politely.",
+            messages=[
+                {
+                    "role": "user",
+                    "content": request.message
+                }
+            ]
+        )
+
+        return {
+            "reply": response.content[0].text
+        }
+
+    except Exception as e:
+        return {"error": str(e)}
+
