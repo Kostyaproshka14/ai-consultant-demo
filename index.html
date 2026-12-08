@@ -2,281 +2,437 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Consultant</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Consultant</title>
 
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
 
-        body {
-            font-family: Arial, sans-serif;
-            background: #0b1020;
-            color: #ffffff;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-        }
+body {
+    font-family: Arial, sans-serif;
+    background: #212121;
+    color: #ececec;
+    height: 100dvh;
+    overflow: hidden;
+}
 
-        .app {
-            width: 100%;
-            max-width: 760px;
-            height: 85vh;
-            min-height: 500px;
-            background: #151d30;
-            border: 1px solid #293650;
-            border-radius: 22px;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-            box-shadow: 0 20px 70px #0008;
-        }
+.app {
+    display: flex;
+    height: 100dvh;
+}
 
-        header {
-            padding: 22px;
-            border-bottom: 1px solid #293650;
-            display: flex;
-            align-items: center;
-            gap: 14px;
-        }
+/* SIDEBAR */
 
-        .logo {
-            width: 45px;
-            height: 45px;
-            border-radius: 14px;
-            background: #3478f6;
-            display: grid;
-            place-items: center;
-            font-size: 23px;
-        }
+.sidebar {
+    width: 260px;
+    background: #171717;
+    padding: 18px 12px;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+}
 
-        .header-info h2 {
-            font-size: 19px;
-        }
+.brand {
+    font-size: 19px;
+    font-weight: bold;
+    padding: 12px;
+    margin-bottom: 20px;
+}
 
-        .status {
-            color: #55d69e;
-            font-size: 12px;
-            margin-top: 5px;
-        }
+.new-chat {
+    background: transparent;
+    border: 1px solid #444;
+    color: white;
+    padding: 13px;
+    border-radius: 12px;
+    text-align: left;
+    cursor: pointer;
+    font-size: 14px;
+}
 
-        .welcome {
-            padding: 25px 22px 10px;
-        }
+.new-chat:hover {
+    background: #292929;
+}
 
-        .welcome h1 {
-            font-size: 25px;
-            margin-bottom: 9px;
-        }
+.sidebar-bottom {
+    margin-top: auto;
+    padding: 12px;
+    color: #999;
+    font-size: 12px;
+}
 
-        .welcome p {
-            color: #9eabc1;
-            font-size: 14px;
-            line-height: 1.5;
-        }
+/* MAIN */
 
-        #messages {
-            flex: 1;
-            overflow-y: auto;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-        }
+.main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+}
 
-        .message {
-            max-width: 85%;
-            padding: 14px 17px;
-            border-radius: 16px;
-            line-height: 1.5;
-            font-size: 14px;
-            white-space: pre-wrap;
-            overflow-wrap: anywhere;
-        }
+.topbar {
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 22px;
+    border-bottom: 1px solid #333;
+}
 
-        .bot {
-            background: #263650;
-            align-self: flex-start;
-        }
+.topbar-title {
+    font-size: 16px;
+    font-weight: bold;
+}
 
-        .user {
-            background: #3478f6;
-            align-self: flex-end;
-        }
+.online {
+    color: #55c99a;
+    font-size: 12px;
+}
 
-        .input-area {
-            padding: 18px;
-            border-top: 1px solid #293650;
-            display: flex;
-            gap: 10px;
-        }
+/* MESSAGES */
 
-        input {
-            flex: 1;
-            min-width: 0;
-            padding: 15px;
-            border-radius: 13px;
-            border: 1px solid #34435d;
-            background: #202b40;
-            color: white;
-            outline: none;
-            font-size: 14px;
-        }
+.messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 35px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
 
-        button {
-            border: none;
-            border-radius: 13px;
-            padding: 0 21px;
-            background: #3478f6;
-            color: white;
-            font-weight: bold;
-            cursor: pointer;
-        }
+.welcome {
+    margin: auto;
+    text-align: center;
+    max-width: 600px;
+    padding: 30px 10px;
+}
 
-        button:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
+.welcome h1 {
+    font-size: 30px;
+    margin-bottom: 12px;
+}
 
-        .error {
-            color: #ff8585;
-            font-size: 13px;
-        }
+.welcome p {
+    color: #aaa;
+    line-height: 1.6;
+}
 
-        @media (max-width: 500px) {
-            body {
-                padding: 0;
-            }
+.message-row {
+    display: flex;
+    width: 100%;
+    max-width: 850px;
+    margin: 0 auto;
+}
 
-            .app {
-                height: 100vh;
-                min-height: 0;
-                border-radius: 0;
-            }
+.message-row.user-row {
+    justify-content: flex-end;
+}
 
-            .welcome h1 {
-                font-size: 21px;
-            }
+.message {
+    max-width: 80%;
+    padding: 14px 18px;
+    line-height: 1.65;
+    font-size: 15px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
 
-            .input-area {
-                padding: 12px;
-            }
-        }
-    </style>
+.user {
+    background: #303030;
+    border-radius: 20px;
+}
+
+.bot {
+    background: transparent;
+    padding-left: 4px;
+}
+
+.error {
+    color: #ff8585;
+}
+
+/* INPUT */
+
+.bottom {
+    padding: 15px 20px 20px;
+    background: #212121;
+}
+
+.input-box {
+    max-width: 850px;
+    margin: 0 auto;
+    background: #303030;
+    border: 1px solid #484848;
+    border-radius: 22px;
+    display: flex;
+    align-items: flex-end;
+    padding: 10px;
+    gap: 10px;
+}
+
+textarea {
+    flex: 1;
+    resize: none;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: white;
+    padding: 10px;
+    font-family: inherit;
+    font-size: 15px;
+    min-height: 42px;
+    max-height: 150px;
+}
+
+textarea::placeholder {
+    color: #999;
+}
+
+.send {
+    width: 42px;
+    height: 42px;
+    border: none;
+    border-radius: 50%;
+    background: #ececec;
+    color: #171717;
+    font-size: 20px;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.send:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.disclaimer {
+    color: #888;
+    font-size: 11px;
+    text-align: center;
+    margin-top: 12px;
+}
+
+/* MOBILE */
+
+@media (max-width: 650px) {
+    .sidebar {
+        display: none;
+    }
+
+    .topbar {
+        padding: 0 15px;
+    }
+
+    .messages {
+        padding: 20px 13px;
+    }
+
+    .welcome h1 {
+        font-size: 24px;
+    }
+
+    .message {
+        max-width: 92%;
+        font-size: 14px;
+    }
+
+    .bottom {
+        padding: 10px;
+    }
+}
+</style>
 </head>
 
 <body>
 
 <div class="app">
 
-    <header>
-        <div class="logo">✦</div>
+    <aside class="sidebar">
+        <div class="brand">✦ AI Consultant</div>
 
-        <div class="header-info">
-            <h2>AI Consultant</h2>
-            <div class="status">● Онлайн-консультант</div>
-        </div>
-    </header>
-
-    <div class="welcome">
-        <h1>Здравствуйте!</h1>
-        <p>
-            Я ваш интеллектуальный консультант.
-            Задайте любой вопрос, и я постараюсь вам помочь.
-        </p>
-    </div>
-
-    <div id="messages">
-        <div class="message bot">
-            Добро пожаловать! Чем я могу вам помочь?
-        </div>
-    </div>
-
-    <div class="input-area">
-        <input
-            id="userInput"
-            type="text"
-            placeholder="Напишите сообщение..."
-        >
-
-        <button id="sendButton" onclick="sendMessage()">
-            Отправить
+        <button class="new-chat" onclick="newChat()">
+            ＋ Новый чат
         </button>
-    </div>
 
+        <div class="sidebar-bottom">
+            AI Consultant · Powered by Claude
+        </div>
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <div class="topbar-title">AI Consultant</div>
+            <div class="online">● Онлайн</div>
+        </header>
+
+        <div class="messages" id="messages">
+
+            <div class="welcome" id="welcome">
+                <h1>Чем могу помочь?</h1>
+                <p>
+                    Задайте вопрос, обсудите бизнес-идею
+                    или получите профессиональную консультацию.
+                </p>
+            </div>
+
+        </div>
+
+        <div class="bottom">
+            <div class="input-box">
+
+                <textarea
+                    id="userInput"
+                    rows="1"
+                    placeholder="Напишите сообщение..."
+                ></textarea>
+
+                <button
+                    class="send"
+                    id="sendButton"
+                    onclick="sendMessage()"
+                >↑</button>
+
+            </div>
+
+            <div class="disclaimer">
+                AI Consultant может допускать ошибки.
+                Проверяйте важную информацию.
+            </div>
+        </div>
+
+    </main>
 </div>
 
 <script>
-    const API_URL = "http://localhost:8000/chat";
+const API_URL = "/chat";
 
-    const messages = document.getElementById("messages");
-    const input = document.getElementById("userInput");
-    const button = document.getElementById("sendButton");
+const messages = document.getElementById("messages");
+const input = document.getElementById("userInput");
+const button = document.getElementById("sendButton");
 
-    function addMessage(text, type) {
-        const element = document.createElement("div");
+let conversation = [];
 
-        element.className = "message " + type;
-        element.textContent = text;
+function addMessage(text, type) {
+    const row = document.createElement("div");
+    row.className = "message-row " +
+        (type === "user" ? "user-row" : "");
 
-        messages.appendChild(element);
-        messages.scrollTop = messages.scrollHeight;
+    const bubble = document.createElement("div");
+    bubble.className = "message " + type;
+    bubble.textContent = text;
 
-        return element;
-    }
+    row.appendChild(bubble);
+    messages.appendChild(row);
 
-    async function sendMessage() {
-        const message = input.value.trim();
+    messages.scrollTop = messages.scrollHeight;
 
-        if (!message || button.disabled) return;
+    return bubble;
+}
 
-        addMessage(message, "user");
+function newChat() {
+    conversation = [];
+    messages.innerHTML = "";
 
-        input.value = "";
-        button.disabled = true;
+    const welcome = document.createElement("div");
+    welcome.className = "welcome";
+    welcome.id = "welcome";
 
-        const loading = addMessage("Думаю над ответом...", "bot");
+    const heading = document.createElement("h1");
+    heading.textContent = "Чем могу помочь?";
 
-        try {
-            const response = await fetch(API_URL, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({ message })
-            });
+    const paragraph = document.createElement("p");
+    paragraph.textContent =
+        "Задайте вопрос или обсудите свою бизнес-идею.";
 
-            const data = await response.json();
+    welcome.appendChild(heading);
+    welcome.appendChild(paragraph);
 
-            if (!response.ok || data.error) {
-                throw new Error(data.error || "Ошибка сервера");
-            }
+    messages.appendChild(welcome);
+    input.value = "";
+    input.focus();
+}
 
-            loading.textContent = data.reply || "Пустой ответ от сервера";
+async function sendMessage() {
+    const message = input.value.trim();
 
-        } catch (error) {
-            loading.textContent =
-                "Не удалось получить ответ. Проверьте подключение сервера.";
+    if (!message || button.disabled) return;
 
-            console.error(error);
-        } finally {
-            button.disabled = false;
-            input.focus();
-        }
-    }
+    const welcome = document.getElementById("welcome");
+    if (welcome) welcome.remove();
 
-    input.addEventListener("keydown", function(event) {
-        if (event.key === "Enter") {
-            sendMessage();
-        }
+    addMessage(message, "user");
+
+    conversation.push({
+        role: "user",
+        content: message
     });
+
+    input.value = "";
+    input.style.height = "42px";
+    button.disabled = true;
+
+    const loading = addMessage("Думаю...", "bot");
+
+    try {
+        const response = await fetch(API_URL, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                message: message
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || data.error) {
+            throw new Error(data.error || "Ошибка сервера");
+        }
+
+        const reply = data.reply || "Пустой ответ от сервера";
+
+        loading.textContent = reply;
+
+        conversation.push({
+            role: "assistant",
+            content: reply
+        });
+
+    } catch (error) {
+        loading.textContent =
+            "Не удалось получить ответ. Попробуйте ещё раз.";
+
+        loading.classList.add("error");
+        console.error(error);
+
+    } finally {
+        button.disabled = false;
+        input.focus();
+    }
+}
+
+input.addEventListener("keydown", function(event) {
+    if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        sendMessage();
+    }
+});
+
+input.addEventListener("input", function() {
+    input.style.height = "42px";
+    input.style.height =
+        Math.min(input.scrollHeight, 150) + "px";
+});
 </script>
 
 </body>
 </html>
+
