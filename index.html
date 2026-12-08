@@ -1,0 +1,282 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Consultant</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #0b1020;
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .app {
+            width: 100%;
+            max-width: 760px;
+            height: 85vh;
+            min-height: 500px;
+            background: #151d30;
+            border: 1px solid #293650;
+            border-radius: 22px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 20px 70px #0008;
+        }
+
+        header {
+            padding: 22px;
+            border-bottom: 1px solid #293650;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .logo {
+            width: 45px;
+            height: 45px;
+            border-radius: 14px;
+            background: #3478f6;
+            display: grid;
+            place-items: center;
+            font-size: 23px;
+        }
+
+        .header-info h2 {
+            font-size: 19px;
+        }
+
+        .status {
+            color: #55d69e;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .welcome {
+            padding: 25px 22px 10px;
+        }
+
+        .welcome h1 {
+            font-size: 25px;
+            margin-bottom: 9px;
+        }
+
+        .welcome p {
+            color: #9eabc1;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        #messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            max-width: 85%;
+            padding: 14px 17px;
+            border-radius: 16px;
+            line-height: 1.5;
+            font-size: 14px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .bot {
+            background: #263650;
+            align-self: flex-start;
+        }
+
+        .user {
+            background: #3478f6;
+            align-self: flex-end;
+        }
+
+        .input-area {
+            padding: 18px;
+            border-top: 1px solid #293650;
+            display: flex;
+            gap: 10px;
+        }
+
+        input {
+            flex: 1;
+            min-width: 0;
+            padding: 15px;
+            border-radius: 13px;
+            border: 1px solid #34435d;
+            background: #202b40;
+            color: white;
+            outline: none;
+            font-size: 14px;
+        }
+
+        button {
+            border: none;
+            border-radius: 13px;
+            padding: 0 21px;
+            background: #3478f6;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .error {
+            color: #ff8585;
+            font-size: 13px;
+        }
+
+        @media (max-width: 500px) {
+            body {
+                padding: 0;
+            }
+
+            .app {
+                height: 100vh;
+                min-height: 0;
+                border-radius: 0;
+            }
+
+            .welcome h1 {
+                font-size: 21px;
+            }
+
+            .input-area {
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <header>
+        <div class="logo">✦</div>
+
+        <div class="header-info">
+            <h2>AI Consultant</h2>
+            <div class="status">● Онлайн-консультант</div>
+        </div>
+    </header>
+
+    <div class="welcome">
+        <h1>Здравствуйте!</h1>
+        <p>
+            Я ваш интеллектуальный консультант.
+            Задайте любой вопрос, и я постараюсь вам помочь.
+        </p>
+    </div>
+
+    <div id="messages">
+        <div class="message bot">
+            Добро пожаловать! Чем я могу вам помочь?
+        </div>
+    </div>
+
+    <div class="input-area">
+        <input
+            id="userInput"
+            type="text"
+            placeholder="Напишите сообщение..."
+        >
+
+        <button id="sendButton" onclick="sendMessage()">
+            Отправить
+        </button>
+    </div>
+
+</div>
+
+<script>
+    const API_URL = "http://localhost:8000/chat";
+
+    const messages = document.getElementById("messages");
+    const input = document.getElementById("userInput");
+    const button = document.getElementById("sendButton");
+
+    function addMessage(text, type) {
+        const element = document.createElement("div");
+
+        element.className = "message " + type;
+        element.textContent = text;
+
+        messages.appendChild(element);
+        messages.scrollTop = messages.scrollHeight;
+
+        return element;
+    }
+
+    async function sendMessage() {
+        const message = input.value.trim();
+
+        if (!message || button.disabled) return;
+
+        addMessage(message, "user");
+
+        input.value = "";
+        button.disabled = true;
+
+        const loading = addMessage("Думаю над ответом...", "bot");
+
+        try {
+            const response = await fetch(API_URL, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ message })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || data.error) {
+                throw new Error(data.error || "Ошибка сервера");
+            }
+
+            loading.textContent = data.reply || "Пустой ответ от сервера";
+
+        } catch (error) {
+            loading.textContent =
+                "Не удалось получить ответ. Проверьте подключение сервера.";
+
+            console.error(error);
+        } finally {
+            button.disabled = false;
+            input.focus();
+        }
+    }
+
+    input.addEventListener("keydown", function(event) {
+        if (event.key === "Enter") {
+            sendMessage();
+        }
+    });
+</script>
+
+</body>
+</html>
