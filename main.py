@@ -4,6 +4,7 @@ import os
 from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from anthropic import Anthropic
 from pydantic import BaseModel
 
@@ -26,10 +27,7 @@ class ChatRequest(BaseModel):
 
 @app.get("/")
 async def home():
-    return {
-        "status": "online",
-        "message": "AI Consultant is running"
-    }
+    return FileResponse("index.html")
 
 
 @app.post("/chat")
@@ -48,7 +46,10 @@ async def chat(request: ChatRequest):
         response = client.messages.create(
             model="claude-5.5-haiku",
             max_tokens=1024,
-            system="You are a helpful and professional business consultant. Answer clearly and politely.",
+            system=(
+                "You are a helpful and professional business consultant. "
+                "Answer clearly and politely."
+            ),
             messages=[
                 {
                     "role": "user",
@@ -62,5 +63,7 @@ async def chat(request: ChatRequest):
         }
 
     except Exception as e:
-        return {"error": str(e)}
+        print("Claude API error:", str(e))
+        return {"error": "Не удалось получить ответ от AI."}
+        
 
