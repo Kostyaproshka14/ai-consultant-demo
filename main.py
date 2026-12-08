@@ -45,7 +45,7 @@ async def chat(request: ChatRequest):
 
         response = client.messages.create(
             model="claude-5.5-haiku",
-            max_tokens=1024,
+            max_tokens=4096,
             system=(
                 "You are a helpful and professional business consultant. "
                 "Answer clearly and politely."
