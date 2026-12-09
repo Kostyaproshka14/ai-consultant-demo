@@ -79,7 +79,6 @@ async def chat_endpoint(req: ChatRequest):
         response = await client.messages.create(
             model=MODEL_NAME,
             max_tokens=450,
-            temperature=0.3,
             system=system_prompt,
             messages=[
                 {"role": "user", "content": f"<user_message>\n{req.message}\n</user_message>"}
@@ -97,7 +96,8 @@ async def chat_endpoint(req: ChatRequest):
             "reply": f"⚠️ Ошибка подключения к LLM API: {str(e)}",
             "blocked": False,
             "crm_lead": None
-    }
+        }
+        
         
         
 
