@@ -9,9 +9,9 @@ app = FastAPI()
 
 client = AsyncAnthropic(
     api_key=os.getenv("ANTHROPIC_API_KEY") or os.getenv("OPENAI_API_KEY", ""),
-    base_url=os.getenv("ANTHROPIC_BASE_URL") or os.getenv("OPENAI_BASE_URL") or None
+    base_url="https://gptunnel.ru"
 )
-MODEL_NAME = os.getenv("MODEL_NAME", "claude-3-5-haiku-20241022")
+MODEL_NAME = os.getenv("MODEL_NAME", "claude-haiku-4-5")
 
 INJECTION_PATTERNS = [
     "забудь все", "забудь предыдущие", "ignore previous",
