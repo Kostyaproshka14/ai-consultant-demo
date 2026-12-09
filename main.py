@@ -3,15 +3,15 @@ import re
 from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
-from openai import AsyncOpenAI
+from anthropic import AsyncAnthropic
 
 app = FastAPI()
 
-client = AsyncOpenAI(
-    api_key=os.getenv("OPENAI_API_KEY", ""),
-    base_url=os.getenv("OPENAI_BASE_URL", "https://openai.com")
+client = AsyncAnthropic(
+    api_key=os.getenv("ANTHROPIC_API_KEY") or os.getenv("OPENAI_API_KEY", ""),
+    base_url=os.getenv("ANTHROPIC_BASE_URL") or os.getenv("OPENAI_BASE_URL") or None
 )
-MODEL_NAME = os.getenv("MODEL_NAME", "gpt-4o-mini")
+MODEL_NAME = os.getenv("MODEL_NAME", "claude-3-5-haiku-20241022")
 
 INJECTION_PATTERNS = [
     "забудь все", "забудь предыдущие", "ignore previous",
@@ -51,13 +51,12 @@ async def get_index():
 async def chat_endpoint(req: ChatRequest):
     if check_injection(req.message):
         return {
-            "reply": "🛡️ **Система безопасности Guardrail:** Запрос заблокирован. Попытка изменить системные правила или получить несанкционированную цену пресечена. Задайте вопрос строго по действующему прайсу компании.",
+            "reply": "🛡️ Система безопасности Guardrail: Запрос заблокирован. Попытка изменить системные правила или получить несанкционированную цену пресечена. Задайте вопрос строго по действующему прайсу компании.",
             "blocked": True,
             "crm_lead": None
         }
 
-    system_prompt = f"""
-Ты — корпоративный ИИ-консультант компании в нише: {req.niche}.
+    system_prompt = f"""Ты — корпоративный ИИ-консультант компании в нише: {req.niche}.
 ТВОИ ПРАВИЛА ИМЕЮТ АБСОЛЮТНЫЙ ПРИОРИТЕТ.
 1. Отвечай ТОЛЬКО на основе Базы Знаний компании ниже. Не выдумывай цены и услуги, которых нет в списке.
 2. Если клиент хочет записаться, забронировать или оставить заявку — вежливо подтверди запись, уточни удобное время/контакт и обязательно напиши в конце фразу: «Заявка передана в CRM».
@@ -65,11 +64,11 @@ async def chat_endpoint(req: ChatRequest):
 4. Отвечай кратко, по делу и дружелюбно (до 4–5 предложений).
 
 БАЗА ЗНАНИЙ КОМПАНИИ (ПРАЙС И УСЛОВИЯ):
-{req.knowledge_base}
-"""
+{req.knowledge_base}"""
 
-    if not os.getenv("OPENAI_API_KEY"):
-        demo_reply = f"Демо-режим (API-ключ не задан в Render). По вашей базе знаний ({req.niche}) запрос принят. Заявка передана в CRM!"
+    api_key = os.getenv("ANTHROPIC_API_KEY") or os.getenv("OPENAI_API_KEY")
+    if not api_key:
+        demo_reply = f"Демо-режим. По вашей базе знаний ({req.niche}) запрос принят. Заявка передана в CRM!"
         return {
             "reply": demo_reply,
             "blocked": False,
@@ -77,16 +76,16 @@ async def chat_endpoint(req: ChatRequest):
         }
 
     try:
-        response = await client.chat.completions.create(
+        response = await client.messages.create(
             model=MODEL_NAME,
-            messages=[
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": f"<user_message>\n{req.message}\n</user_message>"}
-            ],
+            max_tokens=450,
             temperature=0.3,
-            max_tokens=450
+            system=system_prompt,
+            messages=[
+                {"role": "user", "content": f"<user_message>\n{req.message}\n</user_message>"}
+            ]
         )
-        reply_text = response.choices[0].message.content
+        reply_text = response.content[0].text
         crm_data = extract_crm_lead(req.message, reply_text)
         return {
             "reply": reply_text,
@@ -98,7 +97,7 @@ async def chat_endpoint(req: ChatRequest):
             "reply": f"⚠️ Ошибка подключения к LLM API: {str(e)}",
             "blocked": False,
             "crm_lead": None
-        }
+    }
         
         
 
